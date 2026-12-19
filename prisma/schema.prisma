@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  PARENT
+  NANNY
+  ADMIN
+}
+
+enum AccountStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ProfileStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum BookingType {
+  TRIAL
+  REGULAR
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String?       @unique
+  phone        String?       @unique
+  passwordHash String
+  role         Role
+  accountStatus AccountStatus @default(PENDING)
+  accountReviewNote String? @db.Text
+  accountReviewedAt DateTime?
+  accountReviewedById Int?
+  accountReviewedBy User? @relation("AccountReviews", fields: [accountReviewedById], references: [id])
+  accountsReviewed User[] @relation("AccountReviews")
+  createdAt    DateTime      @default(now())
+  nannyProfile NannyProfile?
+  sessions     Session[]
+  bookings     Booking[]     @relation("ParentBookings")
+  reviews      Review[]
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique @db.VarChar(64)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model NannyProfile {
+  id            Int            @id @default(autoincrement())
+  userId        Int            @unique
+  user          User           @relation(fields: [userId], references: [id])
+  bio           String?        @db.Text
+  videoUrl      String?
+  district      String
+  hourlyRate    Int
+  status        ProfileStatus  @default(PENDING)
+  skills        Skill[]
+  languages     Language[]
+  verifications Verification[]
+  bookings      Booking[]
+  createdAt     DateTime       @default(now())
+}
+
+model Skill {
+  id      Int            @id @default(autoincrement())
+  name    String         @unique
+  nannies NannyProfile[]
+}
+
+model Language {
+  id      Int            @id @default(autoincrement())
+  name    String         @unique
+  nannies NannyProfile[]
+}
+
+model Verification {
+  id        Int          @id @default(autoincrement())
+  nannyId   Int
+  nanny     NannyProfile @relation(fields: [nannyId], references: [id])
+  type      String
+  verified  Boolean      @default(false)
+  note      String?
+  createdAt DateTime     @default(now())
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  parentId  Int
+  parent    User          @relation("ParentBookings", fields: [parentId], references: [id])
+  nannyId   Int
+  nanny     NannyProfile  @relation(fields: [nannyId], references: [id])
+  type      BookingType   @default(TRIAL)
+  status    BookingStatus @default(REQUESTED)
+  startDate DateTime
+  endDate   DateTime
+  review    Review?
+  payment   Payment?
+  createdAt DateTime      @default(now())
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  bookingId Int      @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  rating    Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  bookingId Int      @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  amount    Int
+  method    String
+  confirmed Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

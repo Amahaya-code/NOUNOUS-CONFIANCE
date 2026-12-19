@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Demander un essai — mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#294f3e}a:hover{color:#1f4033}
+button{font-family:inherit;cursor:pointer}
+input,textarea{font:inherit;color:#23362f}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f7f6f0; color: #23362f; font-family: Inter, system-ui, sans-serif; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+  <a href="Profil.dc.html" style="font-size: 14px; color: #5c6861; text-decoration: none; min-height: 32px; display: flex; align-items: center">← Retour au profil</a>
+  <div>
+    <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .16em; color: #6b766f">PREMIÈRE RENCONTRE</p>
+    <h1 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 300; font-size: 36px; letter-spacing: -.03em">Demander un essai</h1>
+  </div>
+  <div style="background: #fff; border: 1px solid #e6e8df; border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+    <span style="width: 46px; height: 46px; border-radius: 50%; background: #f6e1dc; display: grid; place-items: center; font-family: Fraunces, Georgia, serif; font-size: 17px">MA</span>
+    <span><strong style="display: block; font-size: 15px">Mariam A.</strong><small style="font-size: 12px; color: #5c6861">Cadjèhoun · 1 800 FCFA/h · Certifiée</small></span>
+  </div>
+  <fieldset style="border: 0; padding: 0; margin: 0">
+    <legend style="font-size: 13px; font-weight: 600; margin-bottom: 8px">Durée de l’essai</legend>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{durations}}" as="d" hint-placeholder-count="2"><button type="button" aria-pressed="{{d.on}}" onClick="{{d.pick}}" style="{{d.style}}">{{d.label}}</button></sc-for>
+    </div>
+  </fieldset>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Date de début<input value="05/01/2027" style="min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid #d3dbd0; background: #fff; font-weight: 400"></label>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Heures par jour<input placeholder="8 h à 17 h" style="min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid #d3dbd0; background: #fff; font-weight: 400"></label>
+  </div>
+  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Nombre d’enfants et âges<input placeholder="2 enfants : 6 mois et 3 ans" style="min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid #d3dbd0; background: #fff; font-weight: 400"></label>
+  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Message à la nounou <span style="font-weight: 400; color: #6b766f">(facultatif)</span><textarea rows="2" placeholder="Habitudes, repas, consignes…" style="padding: 10px 12px; border-radius: 12px; border: 1px solid #d3dbd0; background: #fff; resize: none"></textarea></label>
+  <div style="background: #eef3ec; border-radius: 14px; padding: 12px 14px; font-size: 12px; line-height: 1.5; color: #33463e"><strong style="font-size: 13px">Votre demande : {{estimate}}</strong><br>Le total sera confirmé avec la nounou. Paiement par Mobile Money, confirmé par l’équipe. Remplacement gratuit si la nounou ne convient pas.</div>
+  <a href="Confirmation.dc.html" style="margin-top: auto; min-height: 54px; border-radius: 14px; background: #294f3e; color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 15px; font-weight: 600; text-decoration: none">Envoyer la demande <span aria-hidden="true">→</span></a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { days: 2 }; }
+  renderVals() {
+    const days = this.state.days;
+    const durations = [2, 3].map((d) => ({ label: d + ' jours', on: d === days, pick: () => this.setState({ days: d }),
+      style: 'min-height: 48px; border-radius: 12px; font-size: 14px; font-weight: 600; border: 1px solid ' + (d === days ? '#294f3e; background: #294f3e; color: #fff' : '#d3dbd0; background: #fff; color: #294f3e') }));
+    return { durations, estimate: 'essai de ' + days + ' jours à 1 800 FCFA/h' };
+  }
+}
+</script>
+</body>
+</html>
